@@ -491,7 +491,7 @@ async fn benchmark_artificer_accuracy() -> Result<EvaluationReport, EvalsError> 
 
 ## 🏃 Running Reference Examples
 
-The repository includes three complete, standalone reference examples under `examples/`:
+The repository includes four complete, standalone reference examples under `examples/`:
 
 ```powershell
 # 1. Basic Artificer (ReAct reasoning loop with #[reagent] tools)
@@ -502,6 +502,9 @@ cargo run -p durable-transmutation
 
 # 3. Sandboxed Alembic (Isolated WASM execution with instruction fuel exhaustion)
 cargo run -p sandboxed-alembic
+
+# 4. Resilient Task (Tool failure self-correction, cooperative cancellation & SQLite failure containment)
+cargo run -p resilient-task
 ```
 
 ---

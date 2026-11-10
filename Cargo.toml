@@ -13,6 +13,7 @@ members = [
     "examples/basic-artificer",
     "examples/durable-transmutation",
     "examples/sandboxed-alembic",
+    "examples/resilient-task",
 ]
 resolver = "2"
 

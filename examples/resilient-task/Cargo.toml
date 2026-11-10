@@ -1,0 +1,25 @@
+[package]
+name = "resilient-task"
+description = "Reference example demonstrating agent task failure handling, self-correction, cooperative cancellation, and durable SQLite failure containment"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+athanor-core = { workspace = true }
+athanor-macros = { workspace = true }
+athanor-crucible = { workspace = true }
+athanor-opus = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+async-trait = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
