@@ -45,9 +45,7 @@ impl MetricScore {
     }
 }
 
-// ---------------------------------------------------------------------------
 // 1. ExactMatch
-// ---------------------------------------------------------------------------
 
 /// Verifies exact string equality with configurable whitespace and case tolerance.
 #[derive(Debug, Clone)]
@@ -123,9 +121,7 @@ impl ExactMatch {
     }
 }
 
-// ---------------------------------------------------------------------------
 // 2. LevenshteinDistance
-// ---------------------------------------------------------------------------
 
 /// Calculates normalized Levenshtein edit distance similarity score in range [0.0, 1.0].
 #[derive(Debug, Clone)]
@@ -234,9 +230,7 @@ impl LevenshteinDistance {
     }
 }
 
-// ---------------------------------------------------------------------------
 // 3. JsonGrammarValidator
-// ---------------------------------------------------------------------------
 
 /// Validates that an agent completion conforms to valid JSON syntax and schema constraints.
 #[derive(Debug, Clone, Default)]

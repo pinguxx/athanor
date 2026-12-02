@@ -33,9 +33,7 @@ use athanor_opus::vessel::{Vessel, VesselError, VesselStatus};
 use athanor_opus::workflow::Opus;
 use serde_json::json;
 
-// ---------------------------------------------------------------------------
 // 1. Tool Declaration for Part 1 (Demonstrating Recoverable Failure)
-// ---------------------------------------------------------------------------
 
 /// Payment dispatch reagent that rejects unsupported currencies with guidance.
 #[reagent(name = "transfer_funds")]
@@ -71,9 +69,7 @@ async fn transfer_funds(
     }
 }
 
-// ---------------------------------------------------------------------------
 // 2. Workflow Vessel Step Definitions for Part 3 (Durable Failure in SQLite)
-// ---------------------------------------------------------------------------
 
 /// Step 1: Successfully allocates required inventory resources.
 struct ReserveInventoryVessel;
@@ -126,9 +122,7 @@ impl Vessel for DispatchShipmentVessel {
     }
 }
 
-// ---------------------------------------------------------------------------
 // 3. Main Demonstration
-// ---------------------------------------------------------------------------
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -136,9 +130,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     println!(" ⚗ ATHANOR: Resilient Task Execution, Failure & Cancellation");
     println!("============================================================\n");
 
-    // =======================================================================
     // PART 1: Tool Failure & Self-Correction
-    // =======================================================================
     println!("------------------------------------------------------------");
     println!(" PART 1: Agent Tool Failure & Structured Self-Correction");
     println!("------------------------------------------------------------");
@@ -229,9 +221,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     }
     println!();
 
-    // =======================================================================
     // PART 2: Cooperative Task Cancellation & State Preservation
-    // =======================================================================
     println!("------------------------------------------------------------");
     println!(" PART 2: Cooperative Task Cancellation & State Preservation");
     println!("------------------------------------------------------------");
@@ -303,9 +293,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         "   -> Zero resource leaks: Partial progress and audit accounting remain 100% intact.\n"
     );
 
-    // =======================================================================
     // PART 3: Durable Workflow Step Failure & SQLite State Containment
-    // =======================================================================
     println!("------------------------------------------------------------");
     println!(" PART 3: Durable Workflow Failure & SQLite State Containment");
     println!("------------------------------------------------------------");

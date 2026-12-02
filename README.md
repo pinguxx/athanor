@@ -1,49 +1,49 @@
-# ATHANOR: Ironclad Agentic Framework for Rust
+# Athanor
 
 [![Rust](https://img.shields.io/badge/rust-1.80%2B-orange.svg?style=flat-square)](https://www.rust-lang.org/)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg?style=flat-square)](LICENSE-MIT)
 [![Safety](https://img.shields.io/badge/unsafe-forbidden-success.svg?style=flat-square)](https://github.com/rust-secure-code/safety-dance)
-[![Tests](https://img.shields.io/badge/tests-100%25%20passing-brightgreen.svg?style=flat-square)](#-testing--quality-assurance)
+[![Tests](https://img.shields.io/badge/tests-100%25%20passing-brightgreen.svg?style=flat-square)](#testing-and-verification)
 [![Architecture](https://img.shields.io/badge/architecture-zero--lifetime-purple.svg?style=flat-square)](docs/ARCHITECTURE.md)
 
-> **Athanor**: The cosmic, self-feeding furnace of the alchemists, engineered to maintain an undying, constant heat across perpetual cycles of distillation. In this framework, chaotic, non-deterministic agent inputs and LLM streams are distilled into deterministic, verified, and durable state transitions using Rust’s compile-time safety and async runtime.
+A Rust framework for building durable AI agents and workflows in a single process with no external infrastructure.
 
 ---
 
-## 🏛 Core Philosophy & Architectural Tenets
+## Core architecture
 
-Athanor is engineered from the ground up to solve the fundamental unreliability of autonomous LLM workflows. By combining compile-time safety, transactional persistence, process isolation, and open protocols, Athanor turns non-deterministic reasoning into mission-critical software systems.
+Athanor combines compile-time tool schemas, SQLite event sourcing, WebAssembly sandboxing, and open protocols in one Cargo workspace:
 
-1. **Zero Lifetime Annotations**: Public macros (`#[reagent]`, `#[artificer_test]`) mandate `'static + Send + Sync` via value semantics and owned/`Arc` envelopes. Autonomous code synthesizers and human engineers can compose tools and agents without fighting lifetime borrow checker errors.
-2. **Durable Event-Sourced Execution**: Multi-step workflows (`Opus`) commit state before and after each step (`Vessel`) into an embedded SQLite engine (`Crucible`). Any node can suspend execution (e.g. human-in-the-loop approvals, external webhooks) and resume seamlessly from an unforgeable cryptographic token.
-3. **In-Process Sandboxed Isolation**: Untrusted or model-generated tools execute inside WebAssembly (`wasmtime` 25.0) containers with zero host filesystem/network capabilities and strict fuel metering that terminates infinite loops in $<15\text{ ms}$.
-4. **Bidirectional Model Context Protocol (MCP)**: Native tools and agents automatically expose an MCP server interface (JSON-RPC 2.0 over stdio or duplex channels), while simultaneously discovering and consuming remote MCP endpoints as first-class tools.
-5. **Zero External Infrastructure**: Embedded SQLite with WAL mode (`sqlx`), local vector embeddings (`FastEmbed`), and embedded vector storage (`LanceDB`) run entirely in-process within a sub-40MB memory footprint.
-6. **Built-in Verification & Guardrails**: Deterministic string and JSON grammar validators, token consumption watchdogs, LLM-as-a-judge scoring, and CI benchmark harnesses guarantee behavioral compliance before release.
+1. **Zero lifetime annotations**: Public macros (`#[reagent]`, `#[artificer_test]`) require `'static + Send + Sync` via value semantics and owned/`Arc` envelopes so tools and agents compose without lifetime errors.
+2. **Durable event-sourced execution**: Multi-step workflows (`Opus`) commit state before and after each step (`Vessel`) to embedded SQLite (`Crucible`). Any step can suspend for human approvals or external webhooks and resume from a single-use cryptographic token.
+3. **In-process WASM sandboxing**: Untrusted or model-generated tools run inside `wasmtime` 25.0 with no host filesystem or network access and fuel metering that terminates infinite loops in under 15 ms.
+4. **Bidirectional Model Context Protocol (MCP)**: Native tools expose an MCP server over JSON-RPC 2.0 (stdio or duplex channels) while clients discover and call remote MCP servers as typed tools.
+5. **No external infrastructure**: Embedded SQLite in WAL mode (`sqlx`), local ONNX embeddings (`FastEmbed`), and embedded vector storage (`LanceDB`) run in-process under a 40 MB memory budget.
+6. **Built-in evaluation and guardrails**: Deterministic string and JSON validators, token budget watchdogs, LLM-as-a-judge scoring, and `#[artificer_test]` benchmark suites run as standard `cargo test` targets.
 
 ---
 
-## ⚗ Alchemical Lexicon
+## Nomenclature
 
-Athanor draws upon classical alchemical nomenclature to delineate system roles and operational boundaries:
+Athanor uses alchemical names to separate system roles:
 
-| Alchemical Term | Framework Concept | Role & Responsibility |
+| Term | Concept | Responsibility |
 |:---|:---|:---|
-| **Athanor** | Root Framework | Top-level runtime, builder, and orchestrator coordinating subsystems. |
-| **Artificer** | Autonomous Agent | Multi-step reasoning loop (ReAct) executing over history, context, and capabilities. |
-| **Reagent** | Tool / Capability | Executable capability with compile-time generated JSON Schema and typed validation. |
-| **Opus** | Durable Workflow | Directed acyclic graph (DAG) of steps with event-sourced checkpoints and rollbacks. |
-| **Vessel** | Workflow Step | Individual unit of execution in an Opus capable of state transformation or suspension. |
-| **Crucible** | State Store | SQLite-backed journal recording runs, step transitions, and resumption tokens. |
-| **Alembic** | WASM Sandbox | In-process, fuel-metered WebAssembly runtime (`wasmtime`) for untrusted tools. |
-| **Atelier** | Dev Studio | Embedded Axum HTTP/SSE server + single-binary visualizer for live DAG telemetry. |
-| **Spagyric** | RAG / Vector Engine | In-process document chunking, ONNX embedding generation, and vector retrieval. |
+| **Athanor** | Root framework | Top-level runtime, builder, and orchestrator. |
+| **Artificer** | Agent | Multi-step ReAct loop over history, context, and tools. |
+| **Reagent** | Tool | Executable capability with compile-time JSON Schema and typed validation. |
+| **Opus** | Durable workflow | DAG of steps with event-sourced checkpoints and rollbacks. |
+| **Vessel** | Workflow step | Unit of execution in an Opus that transforms state or suspends. |
+| **Crucible** | State store | SQLite WAL journal storing runs, step transitions, and resume tokens. |
+| **Alembic** | WASM sandbox | In-process, fuel-metered `wasmtime` runtime for untrusted tools. |
+| **Atelier** | Dev studio | Embedded Axum HTTP/SSE server and single-binary DAG visualizer. |
+| **Spagyric** | RAG engine | In-process document chunking, ONNX embeddings, and vector retrieval. |
 
 ---
 
-## 📦 Crate Ecosystem
+## Crate workspace
 
-Athanor is organized as a modular Cargo workspace composed of the root `athanor` umbrella crate and nine dedicated subsystem crates:
+Athanor is a Cargo workspace with the `athanor` umbrella crate and nine subsystem crates:
 
 ```text
 athanor/
@@ -62,29 +62,30 @@ athanor/
 └── examples/
     ├── basic-artificer/             # Autonomous ReAct agent with custom reagents
     ├── durable-transmutation/       # Event-sourced workflow with tokenized pause/resume
-    └── sandboxed-alembic/           # Untrusted WASM execution under fuel limits
+    ├── sandboxed-alembic/           # Untrusted WASM execution under fuel limits
+    └── resilient-task/              # Tool error recovery, cancellation & SQLite containment
 ```
 
-### Subsystem Overview
+### Subsystem overview
 
-| Crate | Primary Focus | Key Types & Macros |
+| Crate | Primary focus | Key types and macros |
 |:---|:---|:---|
 | [`athanor`](crates/athanor) | Top-level umbrella facade with modular feature flags | `athanor::prelude::*`, `features = ["full"]` |
-| [`athanor-core`](crates/athanor-core) | Foundational primitives & value semantics | `Reagent`, `Artificer`, `AthanorContext`, `Envelope`, `ReagentError` |
-| [`athanor-macros`](crates/athanor-macros) | Procedural code & schema synthesizers | `#[reagent]`, `#[artificer_test]` |
-| [`athanor-opus`](crates/athanor-opus) | Resilient DAG workflow orchestration | `Opus`, `OpusBuilder`, `OpusEngine`, `Vessel`, `OpusContext` |
-| [`athanor-crucible`](crates/athanor-crucible) | SQLite WAL persistence & event sourcing | `CrucibleEngine`, `OpusRunRecord`, `SuspendedTokenRecord` |
-| [`athanor-alembic`](crates/athanor-alembic) | Sandboxed WASM containment & fuel metering | `AlembicSandbox`, `AlembicConfig`, `WasmReagent` |
+| [`athanor-core`](crates/athanor-core) | Core traits and value semantics | `Reagent`, `Artificer`, `AthanorContext`, `Envelope`, `ReagentError` |
+| [`athanor-macros`](crates/athanor-macros) | Procedural code and schema generators | `#[reagent]`, `#[artificer_test]` |
+| [`athanor-opus`](crates/athanor-opus) | Durable DAG workflow engine | `Opus`, `OpusBuilder`, `OpusEngine`, `Vessel`, `OpusContext` |
+| [`athanor-crucible`](crates/athanor-crucible) | SQLite WAL persistence and event sourcing | `CrucibleEngine`, `OpusRunRecord`, `SuspendedTokenRecord` |
+| [`athanor-alembic`](crates/athanor-alembic) | Sandboxed WASM execution and fuel metering | `AlembicSandbox`, `AlembicConfig`, `WasmReagent` |
 | [`athanor-mcp`](crates/athanor-mcp) | Bidirectional MCP gateway (JSON-RPC 2.0) | `McpServer`, `McpClient`, `StdioTransport`, `ChannelTransport` |
-| [`athanor-rag`](crates/athanor-rag) | In-process vector indexing & semantic search | `SpagyricIndex`, `Document`, `RagSearchReagent`, `RecursiveCharacterSplitter` |
-| [`athanor-atelier`](crates/athanor-atelier) | Embedded dev studio & live observability | `AtelierServer`, `AtelierRegistry`, `TelemetryBroadcaster`, `AtelierTracingLayer` |
-| [`athanor-evals`](crates/athanor-evals) | Evaluation harness & behavioral guardrails | `BenchmarkSuite`, `TokenBudgetGuard`, `ExactMatch`, `LevenshteinDistance`, `LlmJudge` |
+| [`athanor-rag`](crates/athanor-rag) | In-process vector indexing and semantic search | `SpagyricIndex`, `Document`, `RagSearchReagent`, `RecursiveCharacterSplitter` |
+| [`athanor-atelier`](crates/athanor-atelier) | Embedded dev studio and live telemetry | `AtelierServer`, `AtelierRegistry`, `TelemetryBroadcaster`, `AtelierTracingLayer` |
+| [`athanor-evals`](crates/athanor-evals) | Evaluation runner and behavioral guardrails | `BenchmarkSuite`, `TokenBudgetGuard`, `ExactMatch`, `LevenshteinDistance`, `LlmJudge` |
 
 ---
 
-## ⚡ Feature Deep Dives & Practical Examples
+## Feature examples
 
-### 1. Declaring Strongly Typed Reagents with `#[reagent]`
+### 1. Typed tools with `#[reagent]`
 
 The `#[reagent]` procedural macro converts any standard asynchronous Rust function into an executable capability. It extracts docstrings to synthesize JSON Schemas at compile time, parses and validates inputs against the schema, and enforces typed error recovery.
 
@@ -446,9 +447,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ---
 
-### 8. Evaluation Harness & Guardrails (`#[artificer_test]`)
+### 8. Evaluation runner and guardrails (`#[artificer_test]`)
 
-Enforce strict regression prevention, token budgets, and LLM semantic grading:
+Enforce regression thresholds, token budgets, and LLM-graded checks:
 
 ```rust
 use athanor_evals::prelude::*;
@@ -489,60 +490,54 @@ async fn benchmark_artificer_accuracy() -> Result<EvaluationReport, EvalsError> 
 
 ---
 
-## 🏃 Running Reference Examples
+## Running examples
 
-The repository includes four complete, standalone reference examples under `examples/`:
+The repository includes four standalone examples under `examples/`:
 
-```powershell
-# 1. Basic Artificer (ReAct reasoning loop with #[reagent] tools)
+```bash
+# 1. Basic Artificer (ReAct loop with #[reagent] tools)
 cargo run -p basic-artificer
 
-# 2. Durable Transmutation (Event-sourced state machine with tokenized pause/resume)
+# 2. Durable Transmutation (event-sourced workflow with tokenized pause/resume)
 cargo run -p durable-transmutation
 
-# 3. Sandboxed Alembic (Isolated WASM execution with instruction fuel exhaustion)
+# 3. Sandboxed Alembic (isolated WASM execution with instruction fuel limits)
 cargo run -p sandboxed-alembic
 
-# 4. Resilient Task (Tool failure self-correction, cooperative cancellation & SQLite failure containment)
+# 4. Resilient Task (tool failure recovery, cancellation, and SQLite containment)
 cargo run -p resilient-task
 ```
 
 ---
 
-## 🧪 Testing & Quality Assurance
+## Testing and verification
 
-Athanor maintains an uncompromising standard for code quality, safety, and correctness:
-- **Zero compiler warnings** (`cargo clippy --workspace --all-targets -- -D warnings`).
-- **Forbidden `.unwrap()` and `.expect()`** in non-test crate sources.
-- **100% safe Rust code** (or audited `// SAFETY` annotations).
-- **$>80\%$ line coverage** across all core crates.
+Workspace quality gates:
+- Zero compiler or Clippy warnings (`cargo clippy --workspace --all-targets -- -D warnings`).
+- No `.unwrap()` or `.expect()` in non-test crate sources.
+- Safe Rust across all crates.
+- Over 80% line coverage across core crates.
 
-Execute the complete workspace test suite:
-```powershell
+```bash
 # Run all workspace unit and integration tests
 cargo test --workspace
 
-# Run clippy with strict denial of warnings
+# Run Clippy with strict warnings
 cargo clippy --workspace --all-targets -- -D warnings
-
-# Execute the automated post-task quality and security audit
-powershell -ExecutionPolicy Bypass -File .agents/scripts/run_post_task_audits.ps1
 ```
 
 ---
 
-## 📚 Technical Documentation
+## Documentation
 
-Explore deep architectural blueprints and technical specifications:
-
-- **[Product Plan & Strategic Roadmap](PRODUCT_PLAN.md)**: Market opportunity, target personas, non-functional performance budgets, and architecture milestones.
-- **[Technical Specification](ATHANOR_SPEC.md)**: Exhaustive contracts for all traits, structs, error types, SQLite schemas, WASM isolation, MCP protocols, and REST/SSE endpoints.
-- **[Subsystem Architecture](docs/ARCHITECTURE.md)**: Deep dive into the "Zero Lifetime Annotations" pattern, event-sourced state machines, WASM fuel limits, and in-process RAG.
-- **[Master Implementation Plan](IMPLEMENTATION_PLAN.md)**: Detailed subsystem task breakdown with verifiable milestones and exit criteria.
+- **[Subsystem architecture](docs/ARCHITECTURE.md)**: Zero-lifetime macro design, event-sourced state machines, WASM fuel limits, and embedded RAG.
+- **[Technical specification](docs/ATHANOR_SPEC.md)**: Trait contracts, error types, SQLite schemas, WASM ABI, MCP protocol, and REST/SSE endpoints.
+- **[Product plan](docs/PRODUCT_PLAN.md)**: Performance budgets, target personas, and roadmap milestones.
+- **[Implementation plan](docs/IMPLEMENTATION_PLAN.md)**: Subsystem breakdown and exit criteria.
 
 ---
 
-## 🛡 License
+## License
 
 Licensed under either of:
 - **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE-APACHE) or [http://www.apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0))

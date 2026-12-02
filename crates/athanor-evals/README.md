@@ -1,6 +1,6 @@
-﻿# athanor-evals
+# athanor-evals
 
-Verification harness, deterministic scoring metrics, and evaluation guardrails for the **Athanor** agent framework.
+Verification runner, deterministic scoring metrics, and evaluation guardrails for the **Athanor** agent framework.
 
 ## Overview
 

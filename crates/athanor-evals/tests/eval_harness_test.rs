@@ -1,9 +1,7 @@
 use athanor_evals::prelude::*;
 use serde_json::json;
 
-// ---------------------------------------------------------------------------
 // 1. Benchmark Suite Acceptance Test
-// ---------------------------------------------------------------------------
 
 #[tokio::test]
 async fn test_benchmark_suite_threshold_failure_and_success() {
@@ -75,9 +73,7 @@ async fn test_benchmark_suite_threshold_failure_and_success() {
     assert!(lenient_report.assert_passed().is_ok());
 }
 
-// ---------------------------------------------------------------------------
 // 2. Deterministic Metrics Verification
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_exact_match_metric() {
@@ -200,9 +196,7 @@ fn test_json_grammar_validator() {
     assert!(!score.passed);
 }
 
-// ---------------------------------------------------------------------------
 // 3. Token Guardrails Verification
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_token_budget_guard() {
@@ -246,9 +240,7 @@ fn test_token_budget_guard() {
     assert!(matches!(err, EvalsError::TokenBudgetExceeded { .. }));
 }
 
-// ---------------------------------------------------------------------------
 // 4. LLM Judge Semantic Evaluator Verification
-// ---------------------------------------------------------------------------
 
 #[tokio::test]
 async fn test_llm_judge_evaluator() {
@@ -317,9 +309,7 @@ async fn test_llm_judge_evaluator() {
     assert!(formatted.contains("Reference Ground Truth"));
 }
 
-// ---------------------------------------------------------------------------
 // 5. #[artificer_test] Macro Verification
-// ---------------------------------------------------------------------------
 
 #[artificer_test(threshold = 0.75)]
 async fn test_artificer_test_macro_passing() -> EvaluationReport {

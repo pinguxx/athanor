@@ -15,9 +15,7 @@ use athanor_core::reagent::ReagentError;
 use athanor_macros::reagent;
 use serde_json::json;
 
-// ---------------------------------------------------------------------------
 // 1. Tool Declarations via #[reagent]
-// ---------------------------------------------------------------------------
 
 /// Mathematical calculator performing arithmetic operations.
 #[reagent(name = "calculator")]
@@ -81,9 +79,7 @@ async fn fetch_weather(
     }
 }
 
-// ---------------------------------------------------------------------------
 // 2. Main Execution
-// ---------------------------------------------------------------------------
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {

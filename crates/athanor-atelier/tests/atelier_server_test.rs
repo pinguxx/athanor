@@ -11,9 +11,7 @@ use athanor_core::{Artificer, Reagent, ReagentError};
 use athanor_crucible::CrucibleEngine;
 use athanor_opus::prelude::*;
 
-// ---------------------------------------------------------------------------
 // Mock Reagent for Testing
-// ---------------------------------------------------------------------------
 
 struct EchoReagent;
 
@@ -55,9 +53,7 @@ impl Reagent for EchoReagent {
     }
 }
 
-// ---------------------------------------------------------------------------
 // Mock Vessels for Workflow Testing
-// ---------------------------------------------------------------------------
 
 struct Step1Init;
 
@@ -131,9 +127,7 @@ impl Vessel for Step3Finalize {
     }
 }
 
-// ---------------------------------------------------------------------------
 // Tests
-// ---------------------------------------------------------------------------
 
 #[tokio::test]
 async fn test_server_startup_and_registry_api() {

@@ -10,7 +10,7 @@ use lancedb::query::{ExecutableQuery, QueryBase};
 use lancedb::{Connection, DistanceType};
 use serde_json::Value;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Once};
 use tempfile::TempDir;
 use tokio::sync::Mutex;
 
@@ -21,14 +21,19 @@ const DEFAULT_TABLE_NAME: &str = "spagyric_documents";
 const EMBEDDING_DIMENSION: usize = 384;
 
 static MODEL_INIT_LOCK: Mutex<()> = Mutex::const_new(());
+static HF_ENDPOINT_INIT: Once = Once::new();
 
+// Why: hf-hub treats an empty HF_ENDPOINT env var as a broken base URL in some CI runners.
+// Guarded with Once and called under MODEL_INIT_LOCK to avoid repeated runtime env mutation.
 fn ensure_hf_endpoint() {
-    if std::env::var("HF_ENDPOINT")
-        .map(|v| v.is_empty())
-        .unwrap_or(true)
-    {
-        std::env::set_var("HF_ENDPOINT", "https://huggingface.co");
-    }
+    HF_ENDPOINT_INIT.call_once(|| {
+        if std::env::var("HF_ENDPOINT")
+            .map(|v| v.is_empty())
+            .unwrap_or(true)
+        {
+            std::env::set_var("HF_ENDPOINT", "https://huggingface.co");
+        }
+    });
 }
 
 fn init_embedding_model() -> Result<TextEmbedding, RagError> {
@@ -41,6 +46,7 @@ fn init_embedding_model() -> Result<TextEmbedding, RagError> {
             show_download_progress: false,
             ..Default::default()
         };
+        // Why: fastembed / ort can panic on transient model download or cache contention errors.
         let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             TextEmbedding::try_new(options)
         }));

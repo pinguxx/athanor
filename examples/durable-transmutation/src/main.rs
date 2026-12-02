@@ -22,9 +22,7 @@ use athanor_opus::engine::{OpusEngine, OpusRunResult};
 use athanor_opus::vessel::{Vessel, VesselError, VesselStatus};
 use athanor_opus::workflow::Opus;
 
-// ---------------------------------------------------------------------------
 // 1. Workflow Vessel Step Definitions
-// ---------------------------------------------------------------------------
 
 /// Step 1: Drafts an alchemical transmutation proposal.
 struct Step1DraftProposal;
@@ -146,9 +144,7 @@ impl Vessel for Step3CompleteTransmutation {
     }
 }
 
-// ---------------------------------------------------------------------------
 // 2. Main Execution Loop
-// ---------------------------------------------------------------------------
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
