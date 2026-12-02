@@ -1,4 +1,4 @@
-﻿use crate::reagent::ReagentError;
+use crate::reagent::ReagentError;
 
 /// Top-level error enumeration for core Athanor operations.
 #[derive(Debug, thiserror::Error, Clone, PartialEq)]
@@ -18,4 +18,16 @@ pub enum AthanorError {
     /// General configuration or serialization error.
     #[error("Configuration error: {0}")]
     Config(String),
+
+    /// Errors returned by an LLM provider or HTTP transport.
+    #[error("Model provider error: {0}")]
+    Provider(String),
+
+    /// Agent exceeded its configured `max_steps` without producing a final answer.
+    #[error("Agent exceeded maximum reasoning steps ({0})")]
+    MaxStepsExceeded(usize),
+
+    /// Execution was halted via cooperative cancellation.
+    #[error("Execution cancelled")]
+    Cancelled,
 }

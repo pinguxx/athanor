@@ -135,42 +135,38 @@ The macro generates a `CalculateReagent` struct implementing `Reagent`:
 
 ### 2. Autonomous Reasoning Loop with `Artificer`
 
-An `Artificer` represents an autonomous agent persona equipped with reagents, context scratchpads (`AthanorContext`), and conversation history.
+An `Artificer` runs a ReAct loop against any `ModelProvider` (such as `OpenAiCompatibleProvider` for OpenAI, Ollama, vLLM, or OpenRouter), dispatching `#[reagent]` tool calls, feeding `ReagentError::recoverable` guidance back to the model, and enforcing `max_steps` and cancellation:
 
 ```rust
 use std::sync::Arc;
 use athanor_core::artificer::Artificer;
-use athanor_core::reagent::Reagent;
-use serde_json::json;
+use athanor_core::context::AthanorContext;
+use athanor_core::provider::OpenAiCompatibleProvider;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // 1. Assemble Artificer with capabilities and persona instructions
+    // 1. Assemble Artificer with instructions and typed Reagents
     let artificer = Artificer::builder()
         .name("HermesScholar")
         .instructions(
-            "You are a rigorous analytical assistant. Inspect available tools, \
-             perform calculations deterministically, and explain your steps.",
+            "You are a rigorous analytical assistant. Use the calculator tool \
+             for arithmetic and explain your result.",
         )
-        .model("claude-3-5-sonnet")
+        .model("gpt-4o-mini")
         .max_steps(5)
         .reagent(Arc::new(CalculateReagent))
         .build()?;
 
-    // 2. Inspect auto-generated JSON Schemas
-    for schema in artificer.reagent_schemas() {
-        println!("Available tool schema: {}", serde_json::to_string_pretty(&schema)?);
-    }
+    // 2. Connect to OpenAI, Ollama (http://localhost:11434/v1), or any compatible endpoint
+    let provider = OpenAiCompatibleProvider::from_env()?;
+    let mut ctx = AthanorContext::new();
 
-    // 3. Invoke tool through the Artificer interface
-    let tool = artificer.get_reagent("calculator").ok_or("Tool missing")?;
-    let result = tool.transmute(json!({
-        "operation": "multiply",
-        "a": 12.5,
-        "b": 4.0
-    })).await?;
+    // 3. Execute the multi-step ReAct loop
+    let response = artificer
+        .run(&provider, "What is 12.5 * 4?", &mut ctx)
+        .await?;
 
-    println!("Tool calculation result: {result}"); // 50.0
+    println!("Answer ({} steps): {}", response.steps, response.output);
     Ok(())
 }
 ```

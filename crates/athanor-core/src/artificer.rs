@@ -1,9 +1,23 @@
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::fmt;
 use std::sync::Arc;
+use std::time::Instant;
 
+use crate::context::{AthanorContext, MessageRole, TokenUsage};
 use crate::error::AthanorError;
-use crate::reagent::Reagent;
+use crate::provider::{CompletionRequest, ModelProvider, ToolDefinition};
+use crate::reagent::{Reagent, ReagentError};
+
+/// Final result returned by [`Artificer::run`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArtificerResponse {
+    /// Final assistant output produced after reasoning and tool execution.
+    pub output: String,
+    /// Number of model completion steps executed.
+    pub steps: usize,
+    /// Cumulative token usage recorded on the context after this run.
+    pub usage: TokenUsage,
+}
 
 /// An autonomous reasoning loop executing over history, context, and reagents.
 pub struct Artificer {
@@ -63,7 +77,7 @@ impl Artificer {
         self.reagents
             .iter()
             .map(|r| {
-                serde_json::json!({
+                json!({
                     "name": r.name(),
                     "description": r.description(),
                     "input_schema": r.input_schema(),
@@ -71,6 +85,146 @@ impl Artificer {
                 })
             })
             .collect()
+    }
+
+    /// Collect provider-ready [`ToolDefinition`] entries for all registered Reagents.
+    pub fn tool_definitions(&self) -> Vec<ToolDefinition> {
+        self.reagents
+            .iter()
+            .map(|r| ToolDefinition {
+                name: r.name().to_string(),
+                description: r.description().to_string(),
+                parameters: r.input_schema(),
+            })
+            .collect()
+    }
+
+    /// Execute a multi-step ReAct loop against `provider` until the model returns a final
+    /// answer, hits `max_steps`, encounters a fatal Reagent error, or is cancelled via `ctx`.
+    ///
+    /// Recoverable and invalid-input Reagent errors are serialized with their corrective
+    /// guidance and returned to the model as tool responses so it can self-correct.
+    pub async fn run(
+        &self,
+        provider: &dyn ModelProvider,
+        prompt: impl Into<String>,
+        ctx: &mut AthanorContext,
+    ) -> Result<ArtificerResponse, AthanorError> {
+        let has_system = ctx.messages().iter().any(|m| m.role == MessageRole::System);
+        if !has_system && !self.instructions.is_empty() {
+            ctx.add_system_message(self.instructions.clone());
+        }
+        ctx.add_user_message(prompt);
+
+        let tools = self.tool_definitions();
+
+        for step in 1..=self.max_steps {
+            if ctx.is_cancelled() {
+                return Err(AthanorError::Cancelled);
+            }
+
+            let request = CompletionRequest {
+                model: self.model.clone(),
+                messages: ctx.messages().to_vec(),
+                tools: tools.clone(),
+            };
+
+            let response = provider.complete(request).await?;
+            ctx.record_tokens(
+                response.usage.prompt_tokens,
+                response.usage.completion_tokens,
+            );
+
+            if response.tool_calls.is_empty() {
+                let output = response.content.unwrap_or_default();
+                ctx.add_assistant_message(&output);
+                return Ok(ArtificerResponse {
+                    output,
+                    steps: step,
+                    usage: ctx.token_usage(),
+                });
+            }
+
+            let assistant_text = response.content.unwrap_or_default();
+            ctx.add_assistant_tool_calls(assistant_text, response.tool_calls.clone());
+
+            for call in response.tool_calls {
+                if ctx.is_cancelled() {
+                    return Err(AthanorError::Cancelled);
+                }
+
+                let start = Instant::now();
+                let Some(reagent) = self.get_reagent(&call.name) else {
+                    let available = self.reagent_names().join(", ");
+                    let err = ReagentError::invalid_input(format!(
+                        "Unknown tool '{}'. Available tools: {}",
+                        call.name, available
+                    ));
+                    let payload = format_reagent_error(&err);
+                    ctx.record_tool_call(
+                        &call.name,
+                        call.arguments,
+                        Err(err),
+                        start.elapsed().as_millis() as u64,
+                    );
+                    ctx.add_tool_call_result(&call.id, &call.name, payload);
+                    continue;
+                };
+
+                let result = reagent.transmute(call.arguments.clone()).await;
+                let elapsed_ms = start.elapsed().as_millis() as u64;
+
+                match result {
+                    Ok(value) => {
+                        let serialized = value.to_string();
+                        ctx.record_tool_call(&call.name, call.arguments, Ok(value), elapsed_ms);
+                        ctx.add_tool_call_result(&call.id, &call.name, serialized);
+                    }
+                    Err(err) if err.is_fatal() => {
+                        ctx.record_tool_call(
+                            &call.name,
+                            call.arguments,
+                            Err(err.clone()),
+                            elapsed_ms,
+                        );
+                        return Err(AthanorError::Reagent(err));
+                    }
+                    Err(err) => {
+                        let payload = format_reagent_error(&err);
+                        ctx.record_tool_call(&call.name, call.arguments, Err(err), elapsed_ms);
+                        ctx.add_tool_call_result(&call.id, &call.name, payload);
+                    }
+                }
+            }
+        }
+
+        Err(AthanorError::MaxStepsExceeded(self.max_steps))
+    }
+}
+
+fn format_reagent_error(err: &ReagentError) -> String {
+    match err {
+        ReagentError::Recoverable {
+            message,
+            guidance,
+            suggested_fix,
+        } => json!({
+            "error": message,
+            "recoverable": true,
+            "guidance": guidance,
+            "suggested_fix": suggested_fix,
+        })
+        .to_string(),
+        ReagentError::InvalidInput(msg) => json!({
+            "error": msg,
+            "recoverable": true,
+        })
+        .to_string(),
+        ReagentError::Fatal(msg) => json!({
+            "error": msg,
+            "recoverable": false,
+        })
+        .to_string(),
     }
 }
 

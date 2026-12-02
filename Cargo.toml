@@ -18,7 +18,7 @@ members = [
 resolver = "2"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.80"
 license = "MIT OR Apache-2.0"
@@ -50,15 +50,16 @@ lancedb = "0.10"
 uuid = { version = "1.10", features = ["v4", "serde"] }
 futures = "0.3"
 chrono = "=0.4.38"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 
 # Internal workspace crates
-athanor = { path = "crates/athanor", version = "0.1.0" }
-athanor-core = { path = "crates/athanor-core", version = "0.1.0" }
-athanor-macros = { path = "crates/athanor-macros", version = "0.1.0" }
-athanor-crucible = { path = "crates/athanor-crucible", version = "0.1.0" }
-athanor-opus = { path = "crates/athanor-opus", version = "0.1.0" }
-athanor-alembic = { path = "crates/athanor-alembic", version = "0.1.0" }
-athanor-mcp = { path = "crates/athanor-mcp", version = "0.1.0" }
-athanor-rag = { path = "crates/athanor-rag", version = "0.1.0" }
-athanor-atelier = { path = "crates/athanor-atelier", version = "0.1.0" }
-athanor-evals = { path = "crates/athanor-evals", version = "0.1.0" }
+athanor = { path = "crates/athanor", version = "0.2.0" }
+athanor-core = { path = "crates/athanor-core", version = "0.2.0" }
+athanor-macros = { path = "crates/athanor-macros", version = "0.2.0" }
+athanor-crucible = { path = "crates/athanor-crucible", version = "0.2.0" }
+athanor-opus = { path = "crates/athanor-opus", version = "0.2.0" }
+athanor-alembic = { path = "crates/athanor-alembic", version = "0.2.0" }
+athanor-mcp = { path = "crates/athanor-mcp", version = "0.2.0" }
+athanor-rag = { path = "crates/athanor-rag", version = "0.2.0" }
+athanor-atelier = { path = "crates/athanor-atelier", version = "0.2.0" }
+athanor-evals = { path = "crates/athanor-evals", version = "0.2.0" }

@@ -20,6 +20,17 @@ pub enum MessageRole {
     Tool,
 }
 
+/// A tool invocation requested by an LLM assistant turn.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ToolCall {
+    /// Provider-assigned identifier linking the call to its tool response.
+    pub id: String,
+    /// Name of the target Reagent to invoke.
+    pub name: String,
+    /// Structured JSON arguments for the Reagent.
+    pub arguments: Value,
+}
+
 /// A single message in the agent conversation trajectory.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Message {
@@ -29,6 +40,12 @@ pub struct Message {
     pub content: String,
     /// Optional tool identifier if this is a tool response message.
     pub tool_name: Option<String>,
+    /// Optional provider tool call identifier matching an assistant `ToolCall::id`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool_call_id: Option<String>,
+    /// Tool calls requested by the assistant during this turn.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tool_calls: Vec<ToolCall>,
     /// Creation timestamp in milliseconds since UNIX epoch.
     pub timestamp_ms: u64,
 }
@@ -45,14 +62,34 @@ impl Message {
             role,
             content: content.into(),
             tool_name: None,
+            tool_call_id: None,
+            tool_calls: Vec::new(),
             timestamp_ms,
         }
+    }
+
+    /// Construct an assistant message requesting one or more tool calls.
+    pub fn assistant_tool_calls(content: impl Into<String>, tool_calls: Vec<ToolCall>) -> Self {
+        let mut msg = Self::new(MessageRole::Assistant, content);
+        msg.tool_calls = tool_calls;
+        msg
     }
 
     /// Construct a tool response message.
     pub fn tool_response(tool_name: impl Into<String>, content: impl Into<String>) -> Self {
         let mut msg = Self::new(MessageRole::Tool, content);
         msg.tool_name = Some(tool_name.into());
+        msg
+    }
+
+    /// Construct a tool response message linked to a specific `ToolCall::id`.
+    pub fn tool_call_response(
+        tool_call_id: impl Into<String>,
+        tool_name: impl Into<String>,
+        content: impl Into<String>,
+    ) -> Self {
+        let mut msg = Self::tool_response(tool_name, content);
+        msg.tool_call_id = Some(tool_call_id.into());
         msg
     }
 }
@@ -159,10 +196,34 @@ impl AthanorContext {
             .push(Message::new(MessageRole::Assistant, content));
     }
 
+    /// Append an assistant turn containing requested tool calls.
+    pub fn add_assistant_tool_calls(
+        &mut self,
+        content: impl Into<String>,
+        tool_calls: Vec<ToolCall>,
+    ) {
+        self.messages
+            .push(Message::assistant_tool_calls(content, tool_calls));
+    }
+
     /// Append a tool execution result.
     pub fn add_tool_result(&mut self, tool_name: impl Into<String>, result: Value) {
         self.messages
             .push(Message::tool_response(tool_name, result.to_string()));
+    }
+
+    /// Append a tool execution result linked to a specific `ToolCall::id`.
+    pub fn add_tool_call_result(
+        &mut self,
+        tool_call_id: impl Into<String>,
+        tool_name: impl Into<String>,
+        content: impl Into<String>,
+    ) {
+        self.messages.push(Message::tool_call_response(
+            tool_call_id,
+            tool_name,
+            content,
+        ));
     }
 
     /// Get an immutable slice of all messages in history.

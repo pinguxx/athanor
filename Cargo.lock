@@ -389,7 +389,7 @@ dependencies = [
 
 [[package]]
 name = "athanor"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "athanor-alembic",
  "athanor-atelier",
@@ -408,7 +408,7 @@ dependencies = [
 
 [[package]]
 name = "athanor-alembic"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -423,7 +423,7 @@ dependencies = [
 
 [[package]]
 name = "athanor-atelier"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -445,9 +445,10 @@ dependencies = [
 
 [[package]]
 name = "athanor-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
+ "reqwest",
  "schemars 0.8.22",
  "serde",
  "serde_json",
@@ -460,7 +461,7 @@ dependencies = [
 
 [[package]]
 name = "athanor-crucible"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "serde",
@@ -474,7 +475,7 @@ dependencies = [
 
 [[package]]
 name = "athanor-evals"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -488,7 +489,7 @@ dependencies = [
 
 [[package]]
 name = "athanor-macros"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -503,7 +504,7 @@ dependencies = [
 
 [[package]]
 name = "athanor-mcp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -519,7 +520,7 @@ dependencies = [
 
 [[package]]
 name = "athanor-opus"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -534,7 +535,7 @@ dependencies = [
 
 [[package]]
 name = "athanor-rag"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "arrow-array",
  "arrow-schema",
@@ -1096,7 +1097,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "basic-artificer"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -2399,7 +2400,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "durable-transmutation"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -3257,6 +3258,7 @@ dependencies = [
  "tokio",
  "tokio-rustls 0.26.6",
  "tower-service",
+ "webpki-roots 1.0.11",
 ]
 
 [[package]]
@@ -5560,11 +5562,12 @@ dependencies = [
  "wasm-bindgen-futures",
  "wasm-streams",
  "web-sys",
+ "webpki-roots 1.0.11",
 ]
 
 [[package]]
 name = "resilient-task"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "athanor-core",
@@ -5849,7 +5852,7 @@ dependencies = [
 
 [[package]]
 name = "sandboxed-alembic"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "athanor-alembic",
  "athanor-core",

@@ -36,13 +36,16 @@ pub mod core {
 }
 
 // Re-export core items directly at root
-pub use athanor_core::artificer::{Artificer, ArtificerBuilder};
+pub use athanor_core::artificer::{Artificer, ArtificerBuilder, ArtificerResponse};
 pub use athanor_core::async_trait;
 pub use athanor_core::context::{
-    AthanorContext, Message, MessageRole, TokenUsage, ToolExecutionRecord,
+    AthanorContext, Message, MessageRole, TokenUsage, ToolCall, ToolExecutionRecord,
 };
 pub use athanor_core::envelope::Envelope;
 pub use athanor_core::error::AthanorError;
+pub use athanor_core::provider::{
+    CompletionRequest, CompletionResponse, ModelProvider, OpenAiCompatibleProvider, ToolDefinition,
+};
 pub use athanor_core::reagent::{Reagent, ReagentError};
 
 /// Procedural macros for synthesizing Reagents and test benchmarks.
@@ -101,13 +104,17 @@ pub mod evals {
 
 /// Prelude module for convenient imports across agent pipelines.
 pub mod prelude {
-    pub use athanor_core::artificer::{Artificer, ArtificerBuilder};
+    pub use athanor_core::artificer::{Artificer, ArtificerBuilder, ArtificerResponse};
     pub use athanor_core::async_trait;
     pub use athanor_core::context::{
-        AthanorContext, Message, MessageRole, TokenUsage, ToolExecutionRecord,
+        AthanorContext, Message, MessageRole, TokenUsage, ToolCall, ToolExecutionRecord,
     };
     pub use athanor_core::envelope::Envelope;
     pub use athanor_core::error::AthanorError;
+    pub use athanor_core::provider::{
+        CompletionRequest, CompletionResponse, ModelProvider, OpenAiCompatibleProvider,
+        ToolDefinition,
+    };
     pub use athanor_core::reagent::{Reagent, ReagentError};
 
     #[cfg(feature = "macros")]
